@@ -130,12 +130,12 @@ def stone(seed, sub=3):
     return M
 
 
-def meadow_bay(seed=0, n=300):
+def meadow_bay(seed=0, n=300, light=False):
     """Planting for one bay of the cloister roof: grasses, sage and white/violet flowers.
     slots 0 grass, 1 flower"""
     g = np.random.default_rng(seed)
     M = Mesh()
-    lib = [blades(26, .13, h, .006, s, .45, 3) for s, h in enumerate((.26, .34, .44, .55))]
+    lib = [blades(9 if light else 26, .15 if light else .13, h, .013 if light else .006, s, .45, 2 if light else 3) for s, h in enumerate((.26, .34, .44, .55))]
     for _ in range(n):
         r = g.uniform(RING_IN + .14, RING_OUT - .14); a = g.uniform(-np.pi / N, np.pi / N)
         k = int(np.clip(g.normal(1.2, 1.1), 0, 3))

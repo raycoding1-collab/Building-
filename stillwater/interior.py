@@ -129,9 +129,9 @@ def gallery():
             th = np.linspace(t0, t1, 4)
             o = np.stack([np.stack([r * np.cos(th), r * np.sin(th), np.full(4, zz)], -1) for r, zz in
                           ((r0, zt - .06), (r0, zt - .012), (r0 + .012, zt), (r1 - .012, zt), (r1, zt - .012), (r1, zt - .06))], 1)
-            M.grid(o, 0, close_v=True, flip=sg < 0)
+            M.grid(o, 0, close_v=True, flip=sg > 0)
             for e, w in ((0, 1), (3, -1)):
-                M.add(o[e], [[0, 1, 4, 5][::w * sg], [1, 2, 3, 4][::w * sg]], 0)
+                M.add(o[e], [[0, 1, 4, 5][::-w * sg], [1, 2, 3, 4][::-w * sg]], 0)
         # single curved stone stringer underneath
         q = np.linspace(-.01, 1, 50); th = ang(q)
         zc = FLOOR + (GALLERY - FLOOR) * q
@@ -161,8 +161,8 @@ def table_set():
     th = np.linspace(-sp, sp, 22)
     sec = [(r0, z - .045), (r0, z - .008), (r0 + .008, z), (r1 - .008, z), (r1, z - .008), (r1, z - .045)]
     o = np.stack([np.stack([r * np.cos(th), r * np.sin(th), np.full_like(th, zz)], -1) for r, zz in sec], 1)
-    M.grid(o, 0, close_v=True)
-    for e, w in ((0, 1), (-1, -1)):
+    M.grid(o, 0, close_v=True, flip=True)
+    for e, w in ((0, -1), (-1, 1)):
         M.add(o[e], [[0, 1, 4, 5][::w], [1, 2, 3, 4][::w]], 0)
     for t in (-sp * .82, sp * .82):
         c, s = np.cos(t), np.sin(t)
@@ -171,10 +171,10 @@ def table_set():
     for t in (-sp * .5, sp * .5):
         x, y = 8.85 * np.cos(t), 8.85 * np.sin(t)
         lamp = Mesh()
-        lathe(lamp, [(.001, .018), (.085, .018), (.09, .008), (.09, 0)], 24, 1)
-        lathe(lamp, [(.007, 0.01), (.007, .40)][::-1], 8, 1)
-        lathe(lamp, [(.125, .315), (.115, .36), (.075, .405), (.02, .425), (.001, .426)][::-1], 28, 1)
-        lathe(lamp, [(.121, .316), (.110, .357), (.072, .400), (.001, .415)], 28, 2)
+        lathe(lamp, [(.09, 0), (.09, .008), (.085, .018), (.001, .018)], 24, 1)
+        lathe(lamp, [(.007, 0.01), (.007, .40)], 8, 1)
+        lathe(lamp, [(.125, .315), (.115, .36), (.075, .405), (.02, .425), (.001, .426)], 28, 1)
+        lathe(lamp, [(.121, .316), (.110, .357), (.072, .400), (.001, .415)][::-1], 28, 2)
         M.merge(lamp, rotz(0, (x, y, z)))
     g = np.random.default_rng(3)
     for r, face in ((r0 - .42, 0), (r1 + .42, np.pi)):

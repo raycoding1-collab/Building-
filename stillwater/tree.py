@@ -59,7 +59,7 @@ def grow(seed=11, n_attr=2600, base=1.12):
     return P, par, r, kids
 
 
-def tree(seed=11, leaves=46000, sides=9):
+def tree(seed=11, leaves=46000, sides=9, simple=False):
     """slots: 0 bark, 1 leaf (uv.x = colour, uv.y = height)"""
     g = np.random.default_rng(seed + 1)
     P, par, r, kids = grow(seed)
@@ -94,8 +94,10 @@ def tree(seed=11, leaves=46000, sides=9):
         k = len(V); d = np.array([np.cos(a), np.sin(a)]); s = np.array([-d[1], d[0]]) * .17
         V += [[*(d * .42 * l + s), .03], [*(d * l), -.09 * l], [*(d * .42 * l - s), .03]]
         F += [[0, k + 2, k + 1, k]]
+    if simple:                                            # one folded blade per leaf
+        V = [[-.75, 0, 0], [.05, .62, .06], [1.0, 0, -.12], [.05, -.62, .06]]; F = [[0, 3, 2, 1]]
     V, F = np.array(V, float), np.array(F)
-    size = g.uniform(.055, .095, leaves)
+    size = g.uniform(.055, .095, leaves) * (1.35 if simple else 1)
     yaw = g.uniform(0, 2 * np.pi, leaves); tilt = g.normal(.25, .35, leaves); roll = g.normal(0, .35, leaves)
     cy, sy, ct, st, cr, sr = np.cos(yaw), np.sin(yaw), np.cos(tilt), np.sin(tilt), np.cos(roll), np.sin(roll)
     Rz = np.stack([cy, -sy, 0 * cy, sy, cy, 0 * cy, 0 * cy, 0 * cy, 0 * cy + 1], -1).reshape(-1, 3, 3)

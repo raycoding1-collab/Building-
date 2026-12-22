@@ -19,25 +19,27 @@ def light(name, kind, pos, energy, col, target=None, size=.3, spot=None, blend=.
     return o
 
 
-def build(mood="dusk", draft=False, surroundings=True, cell_n=14):
+def build(mood="dusk", draft=False, surroundings=True, cell_n=14, web=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     L = mt.Library(mood)
     C = {k: b.collection(k) for k in ("Dome", "Cloister", "Library", "Tree", "Approach", "People", "Landscape", "Lights")}
     dome = g.Dome()
-    if draft:
+    if web:                                               # lighter meshes for real-time use
+        cell_n, draft = 6, True
+    elif draft:
         cell_n = 8
     turn = np.arange(g.N) * 2 * np.pi / g.N
 
     # ---- dome
     gore = b.to_mesh("Shell gore", g.dome_gore(dome, cell_n, not draft), [L["limestone"], L["gold"]])
-    glaz = b.to_mesh("Glazing gore", g.dome_glazing(dome), [L["bronze"], L["pane"]])
+    glaz = b.to_mesh("Glazing gore", g.dome_glazing(dome, 3 if web else 6), [L["bronze"], L["pane"]])
     for i, a in enumerate(turn):
         b.obj(f"Shell {i:02d}", gore, C["Dome"], g.rotz(a)); b.obj(f"Glazing {i:02d}", glaz, C["Dome"], g.rotz(a))
 
     # ---- cloister
     fan = b.to_mesh("Fan column", g.fan_column(12, not draft), [L["pale"], L["bronze"]])
-    mead = b.to_mesh("Meadow bay", Ls.meadow_bay(0, 60 if draft else 300), [L["grass"], L["flower"]], sharp=0)
+    mead = b.to_mesh("Meadow bay", Ls.meadow_bay(0, 110 if web else 60 if draft else 300, web), [L["grass"], L["flower"]], sharp=0)
     b.obj("Cloister ring", b.to_mesh("Cloister ring", g.cloister(), [L["pale"], L["edge"], L["soil"], L["pale"], L["deck"]]), C["Cloister"])
     for i, a in enumerate(g.bay_angles()):
         b.obj(f"Fan {i:02d}", fan, C["Cloister"], g.rotz(a + np.pi, (g.RING_C * np.cos(a), g.RING_C * np.sin(a), 0)))
@@ -50,7 +52,7 @@ def build(mood="dusk", draft=False, surroundings=True, cell_n=14):
     for z, h, sh, tag in ((I.FLOOR, 3.70, 8, "low"), (I.GALLERY, 2.62, 6, "high")):
         fr, pitch = I.bookcase_frame(z, h, sh)
         fm = b.to_mesh(f"Case {tag}", fr, [L["timber"], L["bronze"], L["strip"]])
-        bk = [b.to_mesh(f"Books {tag} {s}", I.books(z, h, sh, pitch, s, 2.0 if draft else 1.0), [L["books"]], sharp=0) for s in range(3 if draft else 7)]
+        bk = [b.to_mesh(f"Books {tag} {s}", I.books(z, h, sh, pitch, s, 2.2 if web else 2.0 if draft else 1.0), [L["books"]]) for s in range(3 if draft else 7)]
         for i, a in enumerate(g.bay_angles()):
             b.obj(f"Case {tag} {i:02d}", fm, K, g.rotz(a)); b.obj(f"Books {tag} {i:02d}", bk[i * 5 % len(bk)], K, g.rotz(a))
     tb = b.to_mesh("Table", I.table_set(), [L["timber"], L["bronze"], L["shade"], L["leather"], L["paper"]])
@@ -61,7 +63,7 @@ def build(mood="dusk", draft=False, surroundings=True, cell_n=14):
     b.obj("Lamps", b.to_mesh("Lamps", I.lamps(dome), [L["bronze"], L["globe"]]), K)
 
     # ---- tree
-    tr, _ = T.tree(leaves=9000 if draft else 46000)
+    tr, _ = T.tree(leaves=15000 if web else 9000 if draft else 46000, sides=6 if web else 9, simple=web)
     b.obj("Maple", b.to_mesh("Maple", tr, [L["bark"], L["leaf"]], sharp=0), C["Tree"])
     gr = np.random.default_rng(4)
     fl = g.Mesh(); k = 160                               # fallen leaves on moss and pool

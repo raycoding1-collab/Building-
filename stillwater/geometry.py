@@ -260,10 +260,10 @@ def bar(M, P, up, w, h, mat=0):
     B = np.cross(T, up); B /= np.linalg.norm(B, axis=1)[:, None]
     U = np.cross(B, T)
     ring = np.stack([P + B * w / 2 + U * h / 2, P - B * w / 2 + U * h / 2, P - B * w / 2 - U * h / 2, P + B * w / 2 - U * h / 2], 1)
-    M.grid(ring, mat, close_v=True, flip=True)
+    M.grid(ring, mat, close_v=True)
     k = len(P)
     base = M.n - 4 * k
-    M.add(np.vstack([ring[0], ring[-1]]), [[0, 1, 2, 3], [7, 6, 5, 4]], mat)
+    M.add(np.vstack([ring[0], ring[-1]]), [[3, 2, 1, 0], [4, 5, 6, 7]], mat)
 
 
 def dome_glazing(dome, seg=6):
@@ -439,7 +439,7 @@ def cloister():
     di, do = RING_IN + .35, RING_OUT - .75                 # the deck stops short of the roof
     dk = [(di + .5, -.9), (di + .5, DECK - .13), (di, DECK - .12), (di - .02, DECK - .10), (di - .02, DECK - .02), (di, DECK),
           (di + .22, DECK), (do - .22, DECK), (do, DECK), (do + .02, DECK - .02), (do + .02, DECK - .10), (do, DECK - .12), (do - .5, DECK - .13), (do - .5, -.9)]
-    lathe(M, dk, 336, np.array([0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0]))
+    lathe(M, dk[::-1], 336, np.array([0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0]))
     # roof: a very thin edge
     e = .10
     rf = [(RING_OUT, SOFFIT), (RING_OUT + .22, SOFFIT + .09), (RING_OUT + .25, SOFFIT + .11), (RING_OUT + .25, RING_TOP - .02),
